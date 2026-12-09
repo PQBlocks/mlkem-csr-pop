@@ -83,6 +83,66 @@ print(f"CSR verified successfully: {len(csr_der)} bytes DER")
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph Inputs["Keypair & Attestor Inputs"]
+        KEM["ML-KEM Keygen (mlkem.py / mlkem_opt.py via cryptography.mlkem)"]
+        Att["Attestor Identity (Ed25519 / ECDSA key + X.509 cert)"]
+        Subj["Subject X.509 Name"]
+    end
+
+    subgraph Policy["Policy & Error Taxonomy"]
+        Pol["policy.py (infer_parameter_set, check_attestor_strength, check_subject_match)"]
+        Err["errors.py (PQCSRError enum)"]
+    end
+
+    subgraph Builder["ASN.1 DER CSR & RFC 9883 PoP"]
+        CRI["cri.py (CRIBuilder) & csr_builder.py / csr_opt.py"]
+        PoP["statementOfPossession (OID 1.3.6.1.4.1.22112.2.1)"]
+        Sign["Sign TBSCertRequest with Attestor Key"]
+    end
+
+    subgraph Verify["Parsing & Verification"]
+        Parse["parse_csr (load_der_x509_csr or _parse_csr_custom fallback)"]
+        Ver["verify_csr_signature (Ed25519 / ECDSA P-256/384/521)"]
+    end
+
+    KEM & Att & Subj --> Pol
+    Pol -->|"Error"| Err
+    Pol -->|"Valid"| CRI
+    CRI --> PoP
+    PoP --> Sign
+    Sign -->|"DER CertificationRequest"| Parse
+    Parse --> Ver
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Client as "Requester / Host"
+    participant MLKEM as "mlkem.py (mlkem_keygen)"
+    participant Policy as "policy.py"
+    participant Builder as "csr_builder.py (build_csr_with_pop)"
+    participant CA as "CA / Verifier (parse_csr, verify_csr_signature)"
+
+    Client->>MLKEM: "mlkem_keygen('ML-KEM-768')"
+    MLKEM-->>Client: "(ek: 1184B, dk: 2400B)"
+    Client->>Policy: "Validate ek size, attestor strength, subject match"
+    Policy-->>Client: "PQCSRError.SUCCESS"
+    Client->>Builder: "build_csr_with_pop(ek, param_set, subject, attestor_key, attestor_cert)"
+    Builder->>Builder: "Encode PrivateKeyPossessionStatement + CertificationRequestInfo (DER)"
+    Builder->>Builder: "Sign TBSCertRequest with Ed25519 attestor_private_key"
+    Builder-->>Client: "csr_der (PKCS#10 DER bytes)"
+    Client->>CA: "Submit csr_der + attestor_cert"
+    CA->>CA: "parse_csr(csr_der) with _parse_csr_custom fallback"
+    CA->>CA: "verify_csr_signature(csr_der, attestor_cert)"
+    CA-->>Client: "True (PoP signature verified)"
+```
+
+---
+
 ## Performance Summary
 
 Measured on Linux x86_64 across 500 timed runs per operation:
