@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![PyPI version](https://img.shields.io/pypi/v/pqblocks-csr-pop.svg)](https://pypi.org/project/pqblocks-csr-pop/)
-[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/csr-pop/)
+[![Docs](https://img.shields.io/badge/docs-docs.pqblocks.org-059669.svg)](https://docs.pqblocks.org/packages/csr-pop/)
 
 ---
 
@@ -34,7 +34,7 @@ Because KEM keys cannot sign their own CSRs (unlike RSA, ECDSA, or ML-DSA), stan
 pip install pqblocks-csr-pop
 ```
 
-Package & documentation: [PyPI (`pqblocks-csr-pop`)](https://pypi.org/project/pqblocks-csr-pop/) · [PQBlocks Docs](https://pqblocks.github.io/packages/csr-pop/)
+Package & documentation: [PyPI (`pqblocks-csr-pop`)](https://pypi.org/project/pqblocks-csr-pop/) · [PQBlocks Docs](https://docs.pqblocks.org/packages/csr-pop/)
 
 ### Dependencies
 
